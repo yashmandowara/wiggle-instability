@@ -39,7 +39,7 @@ wiggle analyze runs/L1_cs0.7_phi0.25 --fit 10 20
 
 ```
 configs/                 simulation sets from the paper (TOML): simulation_A/B/C, table3_set1/2/3, quick_test
-docs/                    step-by-step guide
+docs/                    step-by-step guide and validation notes
 src/wiggle/
     pluto_setup/         PLUTO problem files: definitions.h, init.c, makefile
     params.py            physical parameters
