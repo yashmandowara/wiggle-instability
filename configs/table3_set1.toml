@@ -1,0 +1,25 @@
+# Table 3, first set: scan of sound speed and potential strength (30 runs).
+output_root = "runs"
+boundary = "periodic"        # or "inflow-outflow"
+
+[physics]
+lx = 1.0
+cs = [0.3, 0.4, 0.5, 0.6, 0.7]
+phi0 = [0.025, 0.05, 0.1, 0.15, 0.2, 0.25]
+q = 0.0
+
+[grid]
+cells_per_length = 800   # dx = dy = 1.25e-3 (paper Sect. 3.1)
+ny = 1600
+ly = 2.0
+
+[time]
+t_stop = 30.0
+dt_output = 0.2
+cfl = 0.4
+
+[noise]
+sigma = 0.01
+n_max = 30
+seed = 2022              # same noise realisation in every run (remove for fresh noise)
+

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# PLUTO build
+build/
+*.o
+
+# Simulation data (large; keep out of git)
+runs/
+runs_test/
+steady_states/
+*.dbl
+*.flt
+*.vtk
+*.h5

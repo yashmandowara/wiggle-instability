@@ -1,0 +1,25 @@
+# Table 3, second set: shear parameter q and box size Lx (9 runs).
+output_root = "runs"
+boundary = "periodic"
+
+[physics]
+lx = [0.5, 1.0, 2.0]
+cs = 0.6
+phi0 = 0.25
+q = [0.0, 1.0, 1.5]
+
+[grid]
+cells_per_length = 800   # dx = dy = 1.25e-3 (paper Sect. 3.1)
+ny = 1600
+ly = 2.0
+
+[time]
+t_stop = 30.0
+dt_output = 0.2
+cfl = 0.4
+
+[noise]
+sigma = 0.01
+n_max = 30
+seed = 2022              # same noise realisation in every run (remove for fresh noise)
+
