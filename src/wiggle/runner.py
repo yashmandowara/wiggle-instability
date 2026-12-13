@@ -23,6 +23,7 @@ log = logging.getLogger(__name__)
 SETUP_FILES = ("definitions.h", "init.c", "makefile")
 STEADY_STATE_FILE = "steady_state.npz"
 CONFIG_RECORD = "simulation.json"
+COMPLETED_MARKER = "completed"
 
 
 # -- Building -------------------------------------------------------------------
@@ -54,7 +55,10 @@ def build_pluto(
         (build_dir / name).write_bytes((setup / name).read_bytes())
 
     env = {**os.environ, "PLUTO_DIR": str(pluto_dir.resolve())}
-    subprocess.run(["make", f"-j{jobs}", f"ARCH={arch}"], cwd=build_dir, env=env, check=True)
+    result = subprocess.run(["make", f"-j{jobs}", f"ARCH={arch}"], cwd=build_dir, env=env)
+    if result.returncode != 0:
+        hint = " (no MPI? try --arch Linux.gcc.defs)" if "mpicc" in arch else ""
+        raise RuntimeError(f"compiling PLUTO failed; see the make output above{hint}")
     executable = build_dir / "pluto"
     log.info("built %s", executable)
     return executable
@@ -149,8 +153,18 @@ def run_pluto(run_dir: Path, executable: Path, n_procs: int = 1, mpirun: str = "
     if n_procs > 1:
         if shutil.which(mpirun) is None:
             raise FileNotFoundError(f"{mpirun!r} not found; install MPI or use --np 1")
-        command = [mpirun, "-np", str(n_procs), *command]
+        command = [mpirun, "-n", str(n_procs), *command]  # -n works for mpirun, mpiexec and srun
 
     log.info("running %s in %s", " ".join(command), run_dir)
+    marker = run_dir / COMPLETED_MARKER
+    marker.unlink(missing_ok=True)
     with (run_dir / "pluto.log").open("w") as logfile:
-        subprocess.run(command, cwd=run_dir, stdout=logfile, stderr=subprocess.STDOUT, check=True)
+        result = subprocess.run(command, cwd=run_dir, stdout=logfile, stderr=subprocess.STDOUT)
+    if result.returncode != 0:
+        raise RuntimeError(f"PLUTO failed in {run_dir} (exit code {result.returncode}); see {run_dir / 'pluto.log'}")
+    marker.touch()
+
+
+def is_completed(run_dir: Path) -> bool:
+    """True if PLUTO has run to the end in ``run_dir``."""
+    return (run_dir / COMPLETED_MARKER).exists()

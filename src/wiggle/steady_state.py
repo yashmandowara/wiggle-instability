@@ -279,7 +279,7 @@ class SteadyStateSolver:
 
         vxf, vyf = match.forward.interpolators()
         vx_upstream, vy_upstream = float(vxf(match.x_shock)), float(vyf(match.x_shock))
-        log.info(
+        log.debug(
             "steady state %s: x_s=%.4f x_sh=%.4f M=%.3f",
             self.p.label,
             x_sonic,

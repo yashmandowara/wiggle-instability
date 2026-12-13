@@ -21,7 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     log.setLevel(logging.WARNING if args.quiet else logging.INFO)
     try:
         return args.handler(args) or 0
-    except (FileNotFoundError, ValueError) as err:
+    except (FileNotFoundError, ValueError, RuntimeError) as err:
         log.error("error: %s", err)
         return 1
 
@@ -74,13 +74,13 @@ def cmd_prepare(args) -> int:
 
 
 def cmd_run(args) -> int:
-    from .runner import prepare_run, run_pluto
+    from .runner import is_completed, prepare_run, run_pluto
 
     root, sims = load_config(args.config)
     for sim in sims:
         run_dir = root / sim.name
-        if args.skip_existing and (run_dir / "output" / "dbl.out").exists():
-            log.info("skipping %s: output exists", sim.name)
+        if args.skip_existing and is_completed(run_dir):
+            log.info("skipping %s: already completed", sim.name)
             continue
         try:
             if not (run_dir / "pluto.ini").exists():
@@ -221,7 +221,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--executable", type=Path, default=Path("build/pluto"))
     p.add_argument("--np", type=int, default=1, help="number of MPI processes")
     p.add_argument("--mpirun", default="mpirun", help="MPI launcher, e.g. mpirun or srun")
-    p.add_argument("--skip-existing", action="store_true", help="skip runs that already have output")
+    p.add_argument("--skip-existing", action="store_true", help="skip runs that have already finished")
     p.set_defaults(handler=cmd_run)
 
     p = sub.add_parser("analyze", help="shock-front Fourier modes and growth rates")

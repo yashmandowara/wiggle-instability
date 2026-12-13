@@ -15,10 +15,12 @@ a spiral arm. They start from a steady-state spiral shock and track how the shoc
 
 ```bash
 export PLUTO_DIR=$HOME/PLUTO                  # PLUTO 4.4 source, from plutocode.ph.unito.it
+git clone https://github.com/yashmandowara/wiggle-instability.git
+cd wiggle-instability
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-wiggle build                                  # compile PLUTO once (MPI); --arch Linux.gcc.defs for serial
+wiggle build                                  # compile PLUTO once (MPI); --arch Linux.gcc.defs without MPI
 wiggle run configs/quick_test.toml            # 1-minute test run
 wiggle run configs/simulation_A.toml --np 8   # a full simulation from the paper
 wiggle analyze runs/L1_cs0.7_phi0.25 --fit 10 20
