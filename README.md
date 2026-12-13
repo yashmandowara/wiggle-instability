@@ -80,19 +80,6 @@ Details are in [docs/validation.md](docs/validation.md).
 * **PLUTO.** PLUTO 4.4 reads the initial conditions exactly (to 10⁻¹⁴), and serial and MPI runs give identical results.
 * **Software tested.** PLUTO 4.4-patch4 (June 2026), compiled with gcc (serial) and MPICH (parallel), and Python 3.13.
 
-## Changes from the original scripts
-
-The original Python 2 scripts and PLUTO 4.3 setup were rewritten as this package. The physics and numerical settings are unchanged.
-These details differ:
-
-* **PLUTO 4.4.** `InputDataOpen()` takes an offset and a staggering flag in 4.4. Each input variable is now a separate file.
-* **One executable for all runs.** The old scripts generated `init.c` for every run. Now the inflow state and the shear parameter q come from `pluto.ini`.
-* **Exact input grid.** The input grid is identical to the PLUTO grid, so PLUTO reads the initial conditions without interpolation. The old input grid had one cell fewer and a half-cell offset.
-* **Noise applied once.** The old shear-run driver applied the density noise twice. It is now applied once, as described in Appendix C.
-* **Reproducible noise.** Noise comes from a seeded random generator. With a fixed `seed`, every run of a sweep gets the same noise realisation, as the old shear study did.
-* **Mode amplitudes in length units.** |A_k| is measured in length units, so a front x_sh(y) = a·sin(2πky/L_y) has |A_k| = a. The old scripts used raw FFT values in cells. Growth rates do not depend on this normalisation.
-* **No passive tracer.** The passive tracer (`NTRACER`) has been removed, because it was never used.
-
 ## Citation
 
 If you use this code, please cite the paper above and PLUTO (Mignone et al. 2007, ApJS 170, 228).
